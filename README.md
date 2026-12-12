@@ -1,45 +1,77 @@
 # Data to Slide
 
-Script crea copias de un template en DRIVE y reemplaza los placeholder por datos, retorna la URL del google SLIDE.
+![PHP](https://img.shields.io/badge/PHP-7.0%2B-777BB4?logo=php&logoColor=white)
+![Google Slides API](https://img.shields.io/badge/Google%20Slides-API-4285F4?logo=googleslides&logoColor=white)
+![Google Drive API](https://img.shields.io/badge/Google%20Drive-API-4285F4?logo=googledrive&logoColor=white)
+![Composer](https://img.shields.io/badge/Composer-google%2Fapiclient%202.0-885630?logo=composer&logoColor=white)
 
-## Instalación
+[English](README.md) | [Español](README.es.md)
 
-### Aplicación
+> **Note:** This project was created as a technical challenge for a job application.
 
-- PHP 5.4.x
+PHP script that clones a Google Slides template in Google Drive, replaces text and image placeholders with data, and returns the URL of the generated presentation.
 
-#### Instalación
+Based on the official [Google Slides PHP Quickstart](https://developers.google.com/slides/quickstart/php).
 
-El software uso como base el [manual](https://developers.google.com/slides/quickstart/php) de google.
+## Requirements
 
-#### Requerimientos
+- PHP 7.0+ (uses `\Throwable` in `index.php`; `google/apiclient` 2.0 supports PHP 5.4+)
+- [Composer](https://getcomposer.org/)
+- A Google Cloud project with the following APIs enabled:
+  - Google Slides API
+  - Google Drive API
 
-Ejecucion y permisos de:
-- Google Slides API
-- Google Drive API
+## Installation
 
-#### Dependencias
-
-Las dependencias son manejadas por composer, para ello se ejecuta:
+1. Install dependencies with Composer:
 
 ```bash
-composer require google/apiclient:^2.0
+composer install
 ```
 
-## Uso
+*(Alternatively, `composer require google/apiclient:^2.0` - `composer.json` locks `google/apiclient` at `2.0`.)*
 
-- Se necesita unas credenciales que se obtienen desde la consola de Google > APIs & Services > Credentials > OAuth > Download, este archivo se guarda/renombra en la ruta: credentials/client_secret.json
+2. Create OAuth 2.0 credentials in Google Cloud Console (`APIs & Services > Credentials > Create Credentials > OAuth client ID`), download the JSON file, and save it as:
 
-- Para una primera ejecucion se necesita dar permisos de forma manual a la aplicacion local, para obtener el credentials/token.json y poder usar los APIs, esto se realiza mediante la consola (dentro de la carpeta del script):
+```text
+credentials/client_secret.json
+```
+
+3. Authorize the application locally by running `auth.php` from the project root:
 
 ```bash
 php auth.php
 ```
 
-- Se sigue la URL generada y se da los permisos necesarios para la aplicacion, luego se copia el texto de respuesta de google y esto genera el archivo json.
+4. Open the generated URL in your browser, grant the requested permissions (Google Slides and Google Drive), and paste the verification code back into the terminal. This generates `credentials/token.json`.
 
-- Crear o copiar las plantillas base (carpeta documents) y publicarlas en Google Drive, luego usar la opcion de 'Save as Google Slides' desde el menu de Google Slides
+## Usage
 
-- Las imagenes que se van a utilizar deben tener acceso publico
+1. Upload the base PowerPoint templates from the `documents/` folder (`Template_1.pptx` and `Template_2.pptx`) to your Google Drive.
+2. Open each uploaded file in Google Slides and save it as a native Google Slides presentation (`File > Save as Google Slides`), keeping the exact names `Template_1` and `Template_2`.
+3. Ensure all image URLs used in `index.php` are publicly accessible (required by the Google Slides API `replaceAllShapesWithImage` request).
+4. Send a `POST` request to `index.php` with the `template` parameter (`1` or `2`):
 
-- Enviar el parametro POST de template, para la seleccion del template base
+```bash
+curl -X POST http://localhost/google_slides/index.php -d "template=1"
+```
+
+### Response
+
+On success, returns HTTP `200` with JSON containing the Google Slides edit URL:
+
+```json
+{
+  "status": 200,
+  "msg": "https://docs.google.com/presentation/d/<presentationId>/edit"
+}
+```
+
+On error, returns HTTP `400` with JSON containing the error message and logs details to `error.log`:
+
+```json
+{
+  "status": 400,
+  "error": "Template presentation not found"
+}
+```

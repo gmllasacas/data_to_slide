@@ -1,11 +1,11 @@
 <?php
-		
-	include_once('auth.php');
+
+	header('Content-Type: application/json; charset=utf-8');
 
 	function clonePresentationByName(Google_Service_Drive $driveService, $copyName, $template)
 	{
 		$response = $driveService->files->listFiles([
-			'q' => "mimeType='application/vnd.google-apps.presentation' and name='".$template."'",
+			'q' => "mimeType='application/vnd.google-apps.presentation' and name='".$template."' and trashed = false",
 			'spaces' => 'drive',
 			'fields' => 'files(id, name)',
 		]);
@@ -77,10 +77,13 @@
 	}
 
 	try {
+		include_once('auth.php');
 		//$client = getClient();
 		$driveService = new Google_Service_Drive($client);
 		$slidesService = new Google_Service_Slides($client);
-		$template = $_POST['template'];
+		$template = $_POST['template'] ?? '';
+		$images = [];
+		$texts = [];
 
 		switch ($template) {
 			case '1':
@@ -157,8 +160,7 @@
 
 				break;
 			default:
-				$og_template = '';
-				break;
+				throw new Exception('Invalid or missing template parameter');
 		}
 		$new_slide = $og_template.'_'.uniqid();
 		$presentationId = clonePresentationByName($driveService, $new_slide,$og_template);

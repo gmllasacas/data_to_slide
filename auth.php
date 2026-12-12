@@ -22,6 +22,9 @@
 		if ($client->getRefreshToken()) {
 			$client->fetchAccessTokenWithRefreshToken($client->getRefreshToken());
 		} else {
+			if (PHP_SAPI !== 'cli') {
+				throw new Exception('OAuth token missing or expired. Run "php auth.php" from the CLI to authorize.');
+			}
 			$authUrl = $client->createAuthUrl();
 			printf("Open the following link in your browser:\n%s\n", $authUrl);
 			print 'Enter verification code: ';
